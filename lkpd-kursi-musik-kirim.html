@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LKPD Kursi Musik Berang-berang</title>
+<meta name="claude:search" content="Lembar kerja interaktif berpikir komputasional untuk siswa SMP tentang soal Kursi Musik. Siswa mengisi perpindahan berang-berang di kursi melingkar, mengecek jawaban, melihat simulasi, dan jawabannya tersimpan di perangkat.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#cfeef2;--paper:#fff;--ink:#17324d;--sun:#ffd23f;--pink:#ff6f91;--leaf:#2fbf71;--sky:#6ec6ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#14243a;--paper:#1f3554;--ink:#eef7ff}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#14243a;--paper:#1f3554;--ink:#eef7ff}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.55 Nunito,system-ui,sans-serif}
+main{max-width:720px;margin:auto;padding:16px}
+h1,h2{font-family:'Baloo 2',cursive;line-height:1.1;margin:0 0 10px}
+h1{font-size:clamp(2.2rem,9vw,3.6rem)}
+section{background:var(--paper);border:3px solid var(--ink);border-radius:26px 8px;padding:18px;margin:0 0 22px;box-shadow:6px 6px 0 var(--c,var(--sun))}
+input,textarea,select{font:inherit;color:var(--ink);background:var(--paper);border:2px solid var(--ink);border-radius:10px;padding:7px;max-width:100%}
+textarea{width:100%;min-height:70px}
+input.n{width:54px;text-align:center}
+input.ok{background:var(--leaf);color:#06210f}input.no{background:var(--pink);color:#2b0310}
+button{font:800 1rem 'Baloo 2',cursive;background:var(--sun);color:#17324d;border:3px solid #17324d;border-radius:99px;padding:8px 18px;margin:6px 6px 0 0;cursor:pointer;box-shadow:0 4px 0 #17324d}
+button:active{transform:translateY(4px);box-shadow:none}
+:focus-visible{outline:4px solid var(--sky)}
+.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%}td,th{padding:4px;text-align:center}
+#stage{position:relative;width:min(100%,360px);aspect-ratio:1;margin:auto}
+.k,.b{position:absolute;transform:translate(-50%,-50%)}
+.k svg,.b svg{display:block;width:100%;height:auto;stroke:#17324d;stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+.k{width:13%;--seat:#ffd23f}
+.b{z-index:2;transition:left .6s,top .6s}
+@media(prefers-reduced-motion:reduce){.b{transition:none}}
+.k.empty{--seat:#ff6f91;filter:drop-shadow(0 0 8px #ff6f91)}
+a{color:inherit;font-weight:800}
+#save{position:sticky;bottom:env(safe-area-inset-bottom,0px);background:var(--ink);color:var(--bg);text-align:center;border-radius:99px;padding:6px}
+</style></head><body><main>
+<h1>Kursi Musik Berang-berang 🦫🎵</h1>
+<p>Musik berbunyi, semua pindah! Temukan kursi yang kosong. Kerjakan sendiri, ya.</p>
+<p><label>Nama <input id="nama"></label> <label>Kelas <input id="kelas" size="6"></label></p>
+
+<section>
+<h2>Cara mengerjakan</h2>
+<ol><li>Baca aturan, lalu amati posisi awal.</li><li>Tebak kursi yang akan kosong.</li><li>Isi nomor kursi tiap berang-berang, lalu tekan <b>Cek jawaban</b>.</li><li>Temukan rumusnya, lalu ceritakan caramu.</li></ol>
+</section>
+
+<section>
+<h2>Aturan mainnya</h2>
+<p>Ada 7 kursi melingkar, nomornya naik searah jarum jam. Tiap putaran:<br>
+🔴 Besar (A, B): mundur 3 kursi (berlawanan jarum jam)<br>
+🟢 Sedang (C, D): mundur 2 kursi (berlawanan jarum jam)<br>
+🔵 Kecil (E, F, G): maju 1 kursi (searah jarum jam)</p>
+<p><b>Contoh:</b> dari kursi 1, <b>mundur</b> 3 kursi: 7, 6, 5. Berhenti di kursi 5.<br>Dari kursi 7, <b>maju</b> 1 kursi: kembali ke kursi 1.</p>
+<p>Tekan tombol di bawah gambar. Satu klik = satu putaran.</p>
+<div id="stage"></div>
+<p id="info" style="text-align:center" aria-live="polite">Ini posisi awal.</p>
+<p style="text-align:center"><button id="play">🎵 Putar putaran 1</button></p>
+</section>
+
+<section style="--c:var(--pink)">
+<h2>Kegiatan 1: tebak dulu</h2>
+<p>Setelah 3 putaran, kursi mana yang kosong?</p>
+<select id="tebak"><option value="">Pilih tebakanmu</option><option>2 dan 7</option><option>3 dan 7</option><option>1 dan 2</option><option>1 dan 4</option></select>
+</section>
+
+<section style="--c:var(--leaf)">
+<h2>Kegiatan 2: isi tempat duduknya</h2>
+<p>Tulis nomor kursi (1–7) setelah tiap putaran. P1 artinya putaran 1. Kerjakan satu baris dulu, mulai dari E.</p>
+<div class="wrap"><table id="tb"></table></div>
+<button id="cek">Cek jawaban</button>
+<p id="hasil" aria-live="polite"></p>
+<p>Kursi yang nomornya tidak ada di kolom P3 adalah kursi kosong.</p>
+<label>Jadi, kursi kosong: <input id="kosong" size="8"></label>
+</section>
+
+<section style="--c:var(--sky)">
+<h2>Kegiatan 3: cara cepat menghitung</h2>
+<p>Bagaimana kalau musiknya diputar 20 kali? Daripada menghitung satu per satu, kita kalikan saja.</p>
+<p><b>Contoh:</b> berang-berang E mulai di kursi 2 dan maju 1 kursi tiap putaran. Setelah 20 putaran:</p>
+<ol><li>Hitung total langkahnya: 1 × 20 = 20 kursi.</li><li>Karena maju, tambahkan: 2 + 20 = 22.</li><li>Kursi hanya sampai 7, jadi kurangi 7 terus: 22 − 7 − 7 − 7 = 1.</li></ol>
+<p>Jadi E ada di <b>kursi 1</b>.</p>
+<p>Sekarang lengkapi. Isi: berapa kursi tiap kelompok berpindah dalam <b>satu</b> putaran?</p>
+<p><label>Kecil (maju): kursi awal + <input class="n" id="r3" inputmode="numeric"> × banyak putaran</label></p>
+<p><label>Sedang (mundur): kursi awal − <input class="n" id="r2" inputmode="numeric"> × banyak putaran</label></p>
+<p><label>Besar (mundur): kursi awal − <input class="n" id="r1" inputmode="numeric"> × banyak putaran</label></p>
+<p>Giliranmu! A mulai di kursi 1 (kelompok besar), C mulai di kursi 4 (kelompok sedang). Jika hasilnya kurang dari 1, <b>tambah</b> 7 terus.</p>
+<p>Setelah 20 putaran: A di kursi <input class="n" id="a20" inputmode="numeric">, C di kursi <input class="n" id="e20" inputmode="numeric"></p>
+<button id="cek2">Cek jawaban</button>
+</section>
+
+<section>
+<h2>Kegiatan 4: ceritakan caramu</h2>
+<p><label>Tulis langkah-langkah mencari kursi kosong setelah n putaran.<textarea id="algo"></textarea></label></p>
+<p><label>Ibu belanja tiap 3 hari. Hari ini Sabtu ia belanja. Hari apa belanja kelima setelah hari ini?<input id="hari"></label></p>
+<p><label>Bagian mana yang paling seru atau sulit?<textarea id="ref"></textarea></label></p>
+<p>Sudah selesai? <a href="https://youtu.be/JC0b50UHHDY?si=k2sDYqAQlhg-1YVG" target="_blank" rel="noopener">Tonton video Kursi Musik</a>.</p>
+<button id="kirim">Kirim jawaban</button><button id="salin">Salin semua jawaban</button><button id="hapus">Hapus jawaban</button>
+<textarea id="out" hidden readonly></textarea>
+</section>
+<p><small>Sumber soal: <a href="https://bebras.or.id/v3/wp-content/uploads/2018/07/BukuBebras2017_SMP.pdf" target="_blank" rel="noopener">Tantangan Bebras Indonesia 2017, SMP</a>.</small></p>
+<div id="save" aria-live="polite">Jawaban tersimpan otomatis di perangkat ini</div>
+</main>
+<script>
+const $=i=>document.getElementById(i),KEY='lkpd-kursi-v1';
+const B={A:[1,-3],B:[6,-3],C:[4,-2],D:[3,-2],E:[2,1],F:[7,1],G:[5,1]};
+const pos=(k,n)=>((B[k][0]-1+B[k][1]*n)%7+7)%7+1;
+const st=$('stage'),xy=(s,r)=>{const a=(s-1)*2*Math.PI/7;return[50+r*Math.sin(a),50-r*Math.cos(a)]};
+const chairs=[];
+for(let s=1;s<=7;s++){const e=document.createElement('div');e.className='k';e.innerHTML=`<svg viewBox="0 0 60 60"><path d="M14 30L9 56M46 30L51 56M22 32v18M38 32v18" fill="none"/><ellipse cx="30" cy="24" rx="27" ry="15" style="fill:var(--seat)"/><text x="30" y="31" text-anchor="middle" font-size="20" font-weight="800" fill="#17324d" stroke="none">${s}</text></svg>`;const[x,y]=xy(s,23);e.style.left=x+'%';e.style.top=y+'%';st.append(e);chairs.push(e)}
+const bs={};
+for(const k in B){const e=document.createElement('div');e.className='b';const d=B[k][1],shirt=d==-3?'#ff8a80':d==-2?'#7ee0a1':'#6ec6ff';e.style.width=(d==-3?19:d==-2?16:13)+'%';e.setAttribute('role','img');e.setAttribute('aria-label','Berang-berang '+k);e.innerHTML=`<svg viewBox="0 0 80 96"><ellipse cx="66" cy="72" rx="11" ry="21" transform="rotate(30 66 72)" fill="#6b4226"/><ellipse cx="28" cy="90" rx="10" ry="5" fill="#6b4226"/><ellipse cx="52" cy="90" rx="10" ry="5" fill="#6b4226"/><path d="M18 88Q14 50 40 48Q66 50 62 88Z" fill="${shirt}"/><circle cx="20" cy="14" r="8" fill="#b97a45"/><circle cx="60" cy="14" r="8" fill="#b97a45"/><ellipse cx="40" cy="31" rx="27" ry="24" fill="#b97a45"/><ellipse cx="40" cy="40" rx="16" ry="11" fill="#f4d3a8"/><path d="M34 45h12v10H34zM40 45v10" fill="#fff"/><ellipse cx="40" cy="34" rx="6" ry="4" fill="#17324d"/><circle cx="30" cy="25" r="3" fill="#17324d"/><circle cx="50" cy="25" r="3" fill="#17324d"/><text x="40" y="80" text-anchor="middle" font-size="22" font-weight="800" fill="#17324d" stroke="none">${k}</text></svg>`;st.append(e);bs[k]=e}
+function show(n,step=0){const used={};for(const k in B){const d=B[k][1],s=((pos(k,n)-1+Math.sign(d)*Math.min(step,Math.abs(d)))%7+7)%7+1,j=used[s]=(used[s]||0)+1;const[x,y]=xy(s,40);bs[k].style.left=x+(j-1)*7+'%';bs[k].style.top=y+(j-1)*4+'%'}
+chairs.forEach((c,i)=>c.classList.toggle('empty',done&&n==3&&!used[i+1]));$('info').textContent=step?'Putaran ke-'+(n+1)+': musik berbunyi…':n?'Selesai putaran ke-'+n+(n==3?'. Kursi mana yang kosong?':''):'Ini posisi awal.'}
+let done=false;
+show(0);
+$('tb').innerHTML='<tr><th>Nama</th><th>Awal</th><th>P1</th><th>P2</th><th>P3</th></tr>'+Object.keys(B).map(k=>`<tr><th>${k}</th><td>${B[k][0]}</td>${[1,2,3].map(n=>`<td><input class="n" inputmode="numeric" id="${k}${n}" aria-label="${k} putaran ${n}"></td>`).join('')}</tr>`).join('');
+const fields=()=>[...document.querySelectorAll('input,textarea:not(#out),select')];
+function mark(i,v){$(i).classList.remove('ok','no');if($(i).value)$(i).classList.add($(i).value.trim()==v?'ok':'no')}
+$('cek').onclick=()=>{let t=0;for(const k in B)for(const n of[1,2,3]){mark(k+n,pos(k,n));if($(k+n).classList.contains('ok'))t++}done=t==21;$('hasil').textContent=t+' dari 21 benar. '+(done?'Hebat! Semua benar.':'Perbaiki kotak merah muda dan isi yang kosong.')};
+let timers=[];
+let ronde=0,jalan=false;
+const tombol=()=>$('play').textContent=ronde<3?'🎵 Putar putaran '+(ronde+1):'Ulangi dari awal';
+$('play').onclick=()=>{if(jalan)return;if(ronde==3){ronde=0;show(0);tombol();return}jalan=true;timers=[1,2,3].map(s=>setTimeout(()=>show(ronde,s),(s-1)*700));timers.push(setTimeout(()=>{show(++ronde);jalan=false;tombol()},2100))};
+$('cek2').onclick=()=>{mark('r1',3);mark('r2',2);mark('r3',1);mark('a20',4);mark('e20',6)};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(Object.fromEntries(fields().map(f=>[f.id,f.value]))));$('save').textContent='Tersimpan ✓'}catch(e){$('save').textContent='Perangkat ini tidak bisa menyimpan. Salin jawabanmu.'}}
+try{const d=JSON.parse(localStorage.getItem(KEY)||'{}');fields().forEach(f=>{if(d[f.id])f.value=d[f.id]})}catch(e){}
+document.addEventListener('input',save);
+$('salin').onclick=()=>{const L={nama:'Nama',kelas:'Kelas',tebak:'Tebakan',kosong:'Kursi kosong',r1:'Langkah besar',r2:'Langkah sedang',r3:'Langkah kecil',a20:'A (20)',e20:'C (20)',algo:'Algoritma',hari:'Hari',ref:'Refleksi'};
+const t=Object.keys(L).map(i=>L[i]+': '+$(i).value).join('\n')+'\n'+Object.keys(B).map(k=>k+': '+[1,2,3].map(n=>$(k+n).value||'_').join('-')).join('\n');
+const o=$('out');o.value=t;o.hidden=false;o.select();navigator.clipboard?.writeText(t).then(()=>$('salin').textContent='Tersalin ✓').catch(()=>{})};
+let sure=false;
+$('hapus').onclick=()=>{if(!sure){sure=true;$('hapus').textContent='Tekan lagi untuk menghapus';return}try{localStorage.removeItem(KEY)}catch(e){}fields().forEach(f=>{f.value='';f.classList.remove('ok','no')});done=false;timers.forEach(clearTimeout);ronde=0;jalan=false;tombol();show(0);sure=false;$('hapus').textContent='Hapus jawaban'};
+
+const URL_SHEET='https://script.google.com/macros/s/AKfycbyJuNQAJFoI66ja42wjVkYjegvaXp5i9UPpfsZZ4cABnwy3BZeGycqJRM3W9e_QKZCr/exec';
+$('kirim').onclick=()=>{const b=$('kirim');
+if(!$('nama').value.trim()){b.textContent='Isi nama dulu, lalu tekan lagi';return}
+if(!URL_SHEET.startsWith('https://')){b.textContent='URL Google Sheets belum dipasang';return}
+$('salin').onclick();b.disabled=true;b.textContent='Mengirim…';
+fetch(URL_SHEET,{method:'POST',mode:'no-cors',body:JSON.stringify({nama:$('nama').value,kelas:$('kelas').value,jawaban:$('out').value})})
+.then(()=>b.textContent='Jawaban dikirim ✓').catch(()=>b.textContent='Gagal, tekan untuk coba lagi').finally(()=>b.disabled=false)};
+</script></body></html>
